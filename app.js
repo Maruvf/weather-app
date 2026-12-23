@@ -1,3 +1,90 @@
+// Tarjimalar lug'ati
+const translations = {
+  en: {
+    // inglizcha
+    searchPlaceholder: "Search city...",
+    search: "Search",
+    metricsTitle: "FORECAST & METRICS",
+    brand: "WEATHER APP",
+    wind: "WIND",
+    feelsLike: "FEELS LIKE",
+    pressure: "PRESSURE",
+    precip: "PRECIPITATION",
+    uv: "UV INDEX",
+    aqi: "AIR QUALITY",
+    clearSky: "CLEAR SKY",
+    cloudy: "CLOUDY",
+    fog: "FOG",
+    rain: "RAIN",
+    snow: "SNOW",
+    showers: "SHOWERS",
+    storm: "STORM",
+  },
+  ja: {
+    // yaponcha
+    searchPlaceholder: "都市名を入力...",
+    search: "検索",
+    metricsTitle: "予報と指標",
+    brand: "天気アプリ",
+    humidity: "湿度",
+    wind: "風速",
+    feelsLike: "体感温度",
+    pressure: "気圧",
+    precip: "降水量",
+    uv: "紫外線",
+    aqi: "大気質",
+    clearSky: "快晴",
+    cloudy: "曇り",
+    fog: "霧",
+    rain: "雨",
+    snow: "雪",
+    showers: "にわか雨",
+    storm: "嵐",
+  },
+  ru: {
+    // ruscha
+    brand: "ПОГОДА",
+    humidity: "ВЛАЖНОСТЬ",
+    wind: "ВЕТЕР",
+    feelsLike: "ОЩУЩАЕТСЯ",
+    pressure: "ДАВЛЕНИЕ",
+    precip: "ОСАДКИ",
+    uv: "УФ-ИНДЕКС",
+    aqi: "КАЧЕСТВО ВОЗДУХА",
+    searchPlaceholder: "Введите город...",
+    search: "Поиск",
+    metricsTitle: "ПРОГНОЗ И ПОКАЗАТЕЛИ",
+    clearSky: "ЯСНО",
+    cloudy: "ОБЛАЧНО",
+    fog: "ТУМАН",
+    rain: "ДОЖДЬ",
+    snow: "СНЕГ",
+    showers: "ЛИВЕНЬ",
+    storm: "ГРОЗА",
+  },
+  uz: {
+    // o'zbekcha
+    brand: "OB-HAVO",
+    humidity: "NAMLIK",
+    wind: "SHAMOL",
+    feelsLike: "HIS QILINADI",
+    pressure: "BOSIM",
+    precip: "YOG'IN",
+    uv: "UV INDEKS",
+    aqi: "HAVO SIFATI",
+    searchPlaceholder: "Shahar nomini yozing...",
+    search: "Qidirish",
+    metricsTitle: "PROGNOZ VA KO'RSATKICHLAR",
+    clearSky: "OCHIQ OSMON",
+    cloudy: "BULUTLI",
+    fog: "TUMAN",
+    rain: "YOMG'IR",
+    snow: "QOR",
+    showers: "JALA",
+    storm: "BO'RON",
+  },
+};
+
 // 1. HTML elementlarini ulash
 const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
@@ -12,6 +99,30 @@ const conditionEl = document.getElementById("condition");
 const uvEl = document.getElementById("uv");
 const aqiEl = document.getElementById("aqi");
 
+const langSelect = document.getElementById("lang-select"); // til ro'yxati
+let currentLang = "en"; // hozirgi til
+let lastWeatherCode = 0; // oxirgi ob-havo kodi
+
+function applyLanguage(lang) {
+  // tilni qo'llash
+  currentLang = lang; // tanlangan tilni eslab qolish
+  const t = translations[lang]; // tanlangan til yozuvlari
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    // kalitli yozuvlar
+    el.textContent = t[el.dataset.i18n]; // almashtirish
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    // qidiruv yozuvi
+    el.placeholder = t[el.dataset.i18nPlaceholder]; // almashtirish
+  });
+  conditionEl.textContent = t[getWeatherLabel(lastWeatherCode)]; // holatni almashtirish
+}
+
+langSelect.addEventListener("change", () => {
+  // til tanlanganda
+  applyLanguage(langSelect.value); // yangi tilni qo'llash
+});
+
 // 2. Asosiy qidiruv funksiyasi
 async function getWeather(city) {
   try {
@@ -25,15 +136,14 @@ async function getWeather(city) {
     }
 
     const { latitude, longitude, name, country } = geoData.results[0];
-    console.log(name, country, latitude, longitude);
 
     const params =
       "temperature_2m,relative_humidity_2m,apparent_temperature," +
       "precipitation,weather_code,surface_pressure,wind_speed_10m,uv_index";
-   const weatherUrl =
-  `https://api.open-meteo.com/v1/forecast` +
-  `?latitude=${latitude}&longitude=${longitude}&current=${params}` +
-  `&wind_speed_unit=ms`;
+    const weatherUrl =
+      `https://api.open-meteo.com/v1/forecast` +
+      `?latitude=${latitude}&longitude=${longitude}&current=${params}` +
+      `&wind_speed_unit=ms`;
 
     const weatherRes = await fetch(weatherUrl);
     const weatherData = await weatherRes.json();
@@ -46,8 +156,10 @@ async function getWeather(city) {
     windEl.textContent = `${current.wind_speed_10m} m/s`;
     feelsLikeEl.textContent = `${Math.round(current.apparent_temperature)}°C`;
     pressureEl.textContent = `${Math.round(current.surface_pressure)} hPa`;
-   precipEl.textContent = `${current.precipitation} mm`;
-    conditionEl.textContent = getWeatherLabel(current.weather_code);
+    precipEl.textContent = `${current.precipitation} mm`;
+    lastWeatherCode = current.weather_code; // kodni eslab qolish
+    conditionEl.textContent =
+      translations[currentLang][getWeatherLabel(lastWeatherCode)]; // tanlangan tilda chiqarish
     uvEl.textContent = `${getUvLabel(current.uv_index)} / ${Math.round(current.uv_index)}`;
     getAirQuality(latitude, longitude);
   } catch (err) {
@@ -72,15 +184,15 @@ cityInput.addEventListener("keydown", (event) => {
     searchBtn.click();
   }
 });
-
 function getWeatherLabel(code) {
-  if (code === 0) return "CLEAR SKY";
-  if (code <= 3) return "CLOUDY";
-  if (code <= 48) return "FOG";
-  if (code <= 67) return "RAIN";
-  if (code <= 77) return "SNOW";
-  if (code <= 82) return "SHOWERS";
-  return "STORM";
+  // kodni kalitga aylantiradi
+  if (code === 0) return "clearSky";
+  if (code <= 3) return "cloudy";
+  if (code <= 48) return "fog";
+  if (code <= 67) return "rain";
+  if (code <= 77) return "snow";
+  if (code <= 82) return "showers";
+  return "storm";
 }
 // UV sonini so'zga aylantiradi
 function getUvLabel(uv) {
