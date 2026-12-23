@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Weather Step 1</title>
     <link rel="stylesheet" href="./style.css" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.5'><path d='M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.6A4 4 0 0 0 7 19z'/></svg>" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.5'><path d='M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.6A4 4 0 0 0 7 19z'/></svg>"
+    />
   </head>
   <body>
     <header class="top-bar">
@@ -80,6 +83,10 @@
           <strong id="aqi" class="value">--</strong>
         </div>
       </div>
+    </section>
+    <section class="forecast-section">
+      <p class="metrics-title" data-i18n="forecastTitle">7-DAY FORECAST</p>
+      <div id="forecast-list"></div>
     </section>
 
     <script src="./app.js" defer></script>

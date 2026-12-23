@@ -30,6 +30,7 @@ const translations = {
     aqiUnhealthy: "Unhealthy",
     aqiVeryUnhealthy: "Very unhealthy",
     aqiHazardous: "Hazardous",
+    forecastTitle: "7-DAY FORECAST",
   },
   ja: {
     searchPlaceholder: "都市名を入力...",
@@ -61,7 +62,8 @@ const translations = {
     aqiUnhealthy: "不健康",
     aqiVeryUnhealthy: "非常に不健康",
     aqiHazardous: "危険",
-  },
+    forecastTitle: "7日間予報",
+    },
   ru: {
     searchPlaceholder: "Введите город...",
     search: "Поиск",
@@ -92,6 +94,11 @@ const translations = {
     aqiUnhealthy: "Вредное",
     aqiVeryUnhealthy: "Очень вредное",
     aqiHazardous: "Опасное",
+    forecastTitle: "ПРОГНОЗ НА 7 ДНЕЙ",
+
+    
+    
+
   },
   uz: {
     searchPlaceholder: "Shahar nomini yozing...",
@@ -123,6 +130,7 @@ const translations = {
     aqiUnhealthy: "Zararli",
     aqiVeryUnhealthy: "Juda zararli",
     aqiHazardous: "Xavfli",
+    forecastTitle: "7 KUNLIK PROGNOZ",
   },
 };
 
@@ -222,8 +230,10 @@ async function getWeather(city) {
     const { latitude, longitude, name, country_code } = geoData.results[0];
     const params =
       "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,surface_pressure,wind_speed_10m,uv_index";
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=${params}&wind_speed_unit=ms&timezone=auto`;
-    const current = (await (await fetch(weatherUrl)).json()).current;
+  
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=${params}&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=auto`;
+    const weatherData = await (await fetch(weatherUrl)).json();
+    const current = weatherData.current;
     lastCity = name;
     lastCountryCode = country_code;
     renderCityName();
@@ -232,15 +242,17 @@ async function getWeather(city) {
     const lonDeg = Math.floor(Math.abs(longitude));
     const lonMin = ((Math.abs(longitude) - lonDeg) * 60).toFixed(2);
     const daysByLang = {
-  en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
-  ja: ["日", "月", "火", "水", "木", "金", "土"],
-  ru: ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"],
-  uz: ["YAK", "DU", "SE", "CHOR", "PAY", "JU", "SHA"],
-};
-const dayName = daysByLang[currentLang][new Date(current.time).getDay()];
-coordsEl.textContent = `${latDeg}° ${latMin}' ${latitude >= 0 ? "N" : "S"} / ${lonDeg}° ${lonMin}' ${longitude >= 0 ? "E" : "W"} • ${current.time.slice(11, 16)} • ${dayName}`;
+      en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+      ja: ["日", "月", "火", "水", "木", "金", "土"],
+      ru: ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"],
+      uz: ["YAK", "DU", "SE", "CHOR", "PAY", "JU", "SHA"],
+    };
 
-    
+    const dayName = daysByLang[currentLang][new Date(current.time).getDay()];
+    coordsEl.textContent = `${latDeg}° ${latMin}' ${latitude >= 0 ? "N" : "S"} / ${lonDeg}° ${lonMin}' ${longitude >= 0 ? "E" : "W"} • ${current.time.slice(11, 16)} • ${dayName}`;
+
+    const forecastList = document.getElementById("forecast-list");
+
     tempEl.textContent = `${Math.round(current.temperature_2m)}°C`;
     humidityEl.textContent = `${current.relative_humidity_2m}%`;
     windEl.textContent = `${current.wind_speed_10m} m/s`;
@@ -253,7 +265,17 @@ coordsEl.textContent = `${latDeg}° ${latMin}' ${latitude >= 0 ? "N" : "S"} / ${
     conditionIcon.innerHTML = getWeatherIcon(lastWeatherCode);
     lastUv = current.uv_index;
     uvEl.textContent = `${translations[currentLang][getUvLabel(lastUv)]} / ${Math.round(lastUv)}`;
-    getAirQuality(latitude, longitude);
+
+    forecastList.innerHTML = "";
+    weatherData.daily.time.forEach((date, i) => {
+      const row = document.createElement("div");
+      row.className = "forecast-row";
+      row.innerHTML = `<span class="forecast-day">${daysByLang[currentLang][new Date(date).getDay()]}</span>
+    <span class="forecast-icon">${getWeatherIcon(weatherData.daily.weather_code[i])}</span>
+    <span class="forecast-temp"><span class="muted">${Math.round(weatherData.daily.temperature_2m_min[i])}°</span> / ${Math.round(weatherData.daily.temperature_2m_max[i])}°</span>`;
+      forecastList.appendChild(row);
+    });
+    7 + getAirQuality(latitude, longitude);
   } catch (err) {
     console.error("WEATHER ERROR:", err);
     cityName.textContent = "NETWORK ERROR";
