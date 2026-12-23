@@ -246,3 +246,6 @@ themeBtn.addEventListener("click", () => {
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem("theme", next);
 });
+// Sahifa ochilganda Tokio ob-havosini yuklash
+getWeather("Samarkand"); // qidiruv funksiyasini o'zi chaqiradi
+

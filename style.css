@@ -1,109 +1,131 @@
-:root { /* qora rejim */
-  --bg: #0a0a0a; /* fon qora */
-  --text: #f3f4f6; /* yozuv oq */
-  --muted: #9ca3af; /* kichik yozuv kulrang */
-  --border: #2a2f36; /* chiziq to'q kulrang */
+/* ===== 1. Ranglar ===== */
+* { box-sizing: border-box; }
+:root {
+  --bg: #0a0a0a;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --border: #2a2f36;
+}
+[data-theme="light"] {
+  --bg: #e9e7e2;
+  --text: #1f2328;
+  --muted: #5f6b7a;
+  --border: #cfd3d8;
 }
 
-[data-theme="light"] { /* yorug' rejim */
-  --bg: #e9e7e2; /* fon yumshoq och */
-  --text: #1f2328; /* yozuv qora */
-  --muted: #5f6b7a; /* kichik yozuv kulrang */
-  --border: #cfd3d8; /* chiziq och kulrang */
+/* ===== 2. Sahifa asosi va katak fon ===== */
+body {
+  margin: 0;
+  padding: 0 48px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: sans-serif;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: calc((100vw - 96px) / 24) calc((100vw - 96px) / 24);
+  background-position: 48px 0;
 }
-
-
-body { /* sahifa asosi */
-  margin: 0; /* chetki bo'shliq yo'q */
-  background-color: var(--bg); /* fon rejimga qarab almashadi */
-  color: var(--text); /* yozuv rejimga qarab almashadi */
-  font-family: sans-serif; /* shrift */
-  background-image: /* katak chiziqlar */
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), /* gorizontal */
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); /* vertikal */
-  background-size: 48px 48px; /* katak o'lchami */
+html[data-theme="light"] body {
+  background-image:
+    linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
 }
+/* Yon ramka chiziqlari, ekran oxirigacha */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+body::before { left: 48px; }
+body::after { right: 48px; }
 
+/* ===== 3. Tepa qism ===== */
 .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 24px;
+  padding: 24px;
+  position: relative;
+  width: 100%;
+}
+.top-bar::after { /* ostki chiziq, ekran chetigacha */
+  content: "";
+  position: absolute;
+  left: -48px; right: -48px; bottom: 0;
   border-bottom: 1px solid var(--border);
 }
-
-.current-weather {
-  padding: 40px 24px;
+.search-box input, #search-btn, #lang-select, #theme-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 8px 12px;
 }
+#search-btn, #lang-select, #theme-btn { cursor: pointer; }
 
+/* ===== 4. Shahar va harorat ===== */
+.current-weather { padding: 24px 24px 24px 12%; width: 100%; }
 .temp {
-  font-size: 72px;
-  font-weight: 700;
+  font-size: clamp(64px, 9vw, 110px);
+  font-weight: 300;
   margin: 12px 0;
+  line-height: 1;
 }
+#condition { margin: 0; }
 
+/* ===== 5. Kartalar ===== */
 .metrics-section {
-  padding: 0 24px 32px;
+  padding: 24px 0 50px;
+  margin-top: auto;
+  width: 100%;
 }
-
 .metrics-title {
   font-size: 12px;
   letter-spacing: 1px;
   color: var(--muted);
-  margin-bottom: 12px;
+  margin: 0 0 12px;
 }
-
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
 }
-
 .metric-card {
-  padding: 16px;
+  padding: 12px 16px;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 8px;
+  background-color: color-mix(in srgb, var(--bg) 60%, transparent);
 }
+.label { font-size: 12px; color: var(--muted); }
+.value { font-size: 20px; }
+.wide { grid-column: 1 / -1; }
 
-.label {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.value {
-  font-size: 20px;
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-
-/* Ekran kengligi 600px va undan kichik bo'lsa */
+/* ===== 6. Telefon ===== */
 @media (max-width: 600px) {
-  .top-bar {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .search-box {
-    order: 3;
-    width: 100%;
-    display: flex;
-    gap: 8px;
-  }
-  .search-box input {
-    flex: 1;
-    min-width: 0;
-  }
-  .metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .top-bar { flex-wrap: wrap; gap: 12px; }
+  .search-box { order: 3; width: 100%; display: flex; gap: 8px; }
+  .search-box input { flex: 1; min-width: 0; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
 }
-html[data-theme="light"] body { /* faqat yorug' rejimda */
-  background-image: /* katak chiziqlar qora, xira */
-    linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px), /* gorizontal */
-    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px); /* vertikal */
+.metrics-section {
+  position: relative;
+}
+.metrics-section::after {
+  content: "";
+  position: absolute;
+  left: -48px;
+  right: -48px;
+  bottom: 50px; /* karta osti bilan bir chiziqd3a */
+  border-bottom: 1px solid var(--border);
 }
