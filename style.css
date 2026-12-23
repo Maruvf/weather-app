@@ -1,0 +1,109 @@
+:root { /* qora rejim */
+  --bg: #0a0a0a; /* fon qora */
+  --text: #f3f4f6; /* yozuv oq */
+  --muted: #9ca3af; /* kichik yozuv kulrang */
+  --border: #2a2f36; /* chiziq to'q kulrang */
+}
+
+[data-theme="light"] { /* yorug' rejim */
+  --bg: #e9e7e2; /* fon yumshoq och */
+  --text: #1f2328; /* yozuv qora */
+  --muted: #5f6b7a; /* kichik yozuv kulrang */
+  --border: #cfd3d8; /* chiziq och kulrang */
+}
+
+
+body { /* sahifa asosi */
+  margin: 0; /* chetki bo'shliq yo'q */
+  background-color: var(--bg); /* fon rejimga qarab almashadi */
+  color: var(--text); /* yozuv rejimga qarab almashadi */
+  font-family: sans-serif; /* shrift */
+  background-image: /* katak chiziqlar */
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), /* gorizontal */
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); /* vertikal */
+  background-size: 48px 48px; /* katak o'lchami */
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.current-weather {
+  padding: 40px 24px;
+}
+
+.temp {
+  font-size: 72px;
+  font-weight: 700;
+  margin: 12px 0;
+}
+
+.metrics-section {
+  padding: 0 24px 32px;
+}
+
+.metrics-title {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.metric-card {
+  padding: 16px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.value {
+  font-size: 20px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+/* Ekran kengligi 600px va undan kichik bo'lsa */
+@media (max-width: 600px) {
+  .top-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .search-box {
+    order: 3;
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+  }
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+html[data-theme="light"] body { /* faqat yorug' rejimda */
+  background-image: /* katak chiziqlar qora, xira */
+    linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px), /* gorizontal */
+    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px); /* vertikal */
+}

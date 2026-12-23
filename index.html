@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weather Step 1</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top-bar">
+      <div class="brand">WEATHER APP</div>
+
+      <div class="search-box">  
+        <input
+          id="city-input"
+          type="text"
+          data-i18n-placeholder="searchPlaceholder"
+          placeholder="Search city..."
+        />
+        <!-- placeholder kaliti -->
+        <button id="search-btn" type="button" data-i18n="search">Search</button>
+        <!-- tugma yozuvi kaliti -->
+
+        <!-- bo‘lim sarlavhasi kaliti -->
+      </div>
+
+      <select id="lang-select">
+        <option value="en">EN</option>
+        <option value="ja">JP</option>
+        <option value="ru">RU</option>
+      </select>
+      <button id="theme-btn" type="button">🌓</button>
+    </header>
+    <main class="current-weather">
+      <h1 id="city-name" data-i18n="cityName">TOKYO, JAPAN</h1>
+      <p id="temp" class="temp">18°C</p>
+      <p id="condition">CLEAR SKY / 快晴</p>
+    </main>
+    <section class="metrics-section">
+      <p class="metrics-title" data-i18n="metricsTitle">FORECAST & METRICS</p>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="label">HUMIDITY / 湿度</span>
+          <strong id="humidity" class="value">42%</strong>
+        </div>
+
+        <div class="metric-card">
+          <span class="label">WIND / 風速</span>
+          <strong id="wind" class="value">3.2 m/s (NNE)</strong>
+        </div>
+
+        <div class="metric-card">
+          <span class="label">FEELS LIKE / 体感温度</span>
+          <strong id="feels-like" class="value">17°C</strong>
+        </div>
+
+        <div class="metric-card">
+          <span class="label">PRESSURE / 気圧</span>
+          <strong id="pressure" class="value">1016 hPa</strong>
+        </div>
+
+        <div class="metric-card">
+          <span class="label">PRECIPITATION / 降水量</span>
+          <strong id="precip" class="value">0 mm</strong>
+        </div>
+
+        <div class="metric-card">
+          <span class="label">UV INDEX / 紫外線</span>
+          <strong id="uv" class="value">Low / 0</strong>
+        </div>
+        <div class="metric-card wide">
+          <span class="label">AIR QUALITY / 大気質</span>
+          <strong id="aqi" class="value">--</strong>
+        </div>
+      </div>
+    </section>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
