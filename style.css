@@ -1,5 +1,7 @@
 /* ===== 1. Ranglar ===== */
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 :root {
   --bg: #0a0a0a;
   --text: #f3f4f6;
@@ -25,26 +27,32 @@ body {
   color: var(--text);
   font-family: sans-serif;
   background-image:
-    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: calc((100vw - 96px) / 24) calc((100vw - 96px) / 24);
   background-position: 48px 0;
 }
 html[data-theme="light"] body {
   background-image:
-    linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
+    linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
 }
 /* Yon ramka chiziqlari, ekran oxirigacha */
-body::before, body::after {
+body::before,
+body::after {
   content: "";
   position: fixed;
-  top: 0; bottom: 0;
+  top: 0;
+  bottom: 0;
   width: 1px;
   background: var(--border);
 }
-body::before { left: 48px; }
-body::after { right: 48px; }
+body::before {
+  left: 48px;
+}
+body::after {
+  right: 48px;
+}
 
 /* ===== 3. Tepa qism ===== */
 .top-bar {
@@ -55,30 +63,45 @@ body::after { right: 48px; }
   position: relative;
   width: 100%;
 }
-.top-bar::after { /* ostki chiziq, ekran chetigacha */
+.top-bar::after {
+  /* ostki chiziq, ekran chetigacha */
   content: "";
   position: absolute;
-  left: -48px; right: -48px; bottom: 0;
+  left: -48px;
+  right: -48px;
+  bottom: 0;
   border-bottom: 1px solid var(--border);
 }
-.search-box input, #search-btn, #lang-select, #theme-btn {
+.search-box input,
+#search-btn,
+#lang-select,
+#theme-btn {
   background: transparent;
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
   padding: 8px 12px;
 }
-#search-btn, #lang-select, #theme-btn { cursor: pointer; }
+#search-btn,
+#lang-select,
+#theme-btn {
+  cursor: pointer;
+}
 
 /* ===== 4. Shahar va harorat ===== */
-.current-weather { padding: 24px 24px 24px 12%; width: 100%; }
+.current-weather {
+  padding: 24px 24px 24px 12%;
+  width: 100%;
+}
 .temp {
   font-size: clamp(64px, 9vw, 110px);
   font-weight: 300;
   margin: 12px 0;
   line-height: 1;
 }
-#condition { margin: 0; }
+#condition {
+  margin: 0;
+}
 
 /* ===== 5. Kartalar ===== */
 .metrics-section {
@@ -107,16 +130,36 @@ body::after { right: 48px; }
   gap: 8px;
   background-color: color-mix(in srgb, var(--bg) 60%, transparent);
 }
-.label { font-size: 12px; color: var(--muted); }
-.value { font-size: 20px; }
-.wide { grid-column: 1 / -1; }
+.label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.value {
+  font-size: 20px;
+}
+.wide {
+  grid-column: 1 / -1;
+}
 
 /* ===== 6. Telefon ===== */
 @media (max-width: 600px) {
-  .top-bar { flex-wrap: wrap; gap: 12px; }
-  .search-box { order: 3; width: 100%; display: flex; gap: 8px; }
-  .search-box input { flex: 1; min-width: 0; }
-  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .top-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .search-box {
+    order: 3;
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+  }
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 .metrics-section {
   position: relative;
@@ -128,4 +171,16 @@ body::after { right: 48px; }
   right: -48px;
   bottom: 50px; /* karta osti bilan bir chiziqd3a */
   border-bottom: 1px solid var(--border);
+}
+.metrics-title {
+  margin: 0 24px 12px; /* chap va o'ngdan 24px joy */
+  display: flex; /* yozuv va chiziq yonma-yon */
+  align-items: center; /* vertikal markaz */
+  gap: 16px; /* oraliq */
+}
+.metrics-title::after {
+  /* chiziq */
+  content: "";
+  flex: 1; /* qolgan joyni oladi */
+  border-top: 1px solid var(--border);
 }

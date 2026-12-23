@@ -20,6 +20,17 @@ const translations = {
     snow: "SNOW",
     showers: "SHOWERS",
     storm: "STORM",
+    uvLow: "Low",
+    uvModerate: "Moderate",
+    uvHigh: "High",
+    uvVeryHigh: "Very high",
+    uvExtreme: "Extreme",
+    aqiGood: "Good",
+    aqiModerate: "Moderate",
+    aqiSensitive: "Unhealthy for sensitive groups",
+    aqiUnhealthy: "Unhealthy",
+    aqiVeryUnhealthy: "Very unhealthy",
+    aqiHazardous: "Hazardous",
   },
   ja: {
     // yaponcha
@@ -41,6 +52,17 @@ const translations = {
     snow: "雪",
     showers: "にわか雨",
     storm: "嵐",
+    uvLow: "低い",
+    uvModerate: "中程度",
+    uvHigh: "高い",
+    uvVeryHigh: "非常に高い",
+    uvExtreme: "極端",
+    aqiGood: "良い",
+    aqiModerate: "中程度",
+    aqiSensitive: "敏感な人に不健康",
+    aqiUnhealthy: "不健康",
+    aqiVeryUnhealthy: "非常に不健康",
+    aqiHazardous: "危険",
   },
   ru: {
     // ruscha
@@ -62,6 +84,17 @@ const translations = {
     snow: "СНЕГ",
     showers: "ЛИВЕНЬ",
     storm: "ГРОЗА",
+    uvLow: "Низкий",
+    uvModerate: "Средний",
+    uvHigh: "Высокий",
+    uvVeryHigh: "Очень высокий",
+    uvExtreme: "Экстремальный",
+    aqiGood: "Хорошее",
+    aqiModerate: "Среднее",
+    aqiSensitive: "Вредно для чувствительных",
+    aqiUnhealthy: "Вредное",
+    aqiVeryUnhealthy: "Очень вредное",
+    aqiHazardous: "Опасное",
   },
   uz: {
     // o'zbekcha
@@ -83,6 +116,17 @@ const translations = {
     snow: "QOR",
     showers: "JALA",
     storm: "BO'RON",
+    uvLow: "Past",
+    uvModerate: "O'rtacha",
+    uvHigh: "Yuqori",
+    uvVeryHigh: "Juda yuqori",
+    uvExtreme: "Haddan tashqari",
+    aqiGood: "Yaxshi",
+    aqiModerate: "O'rtacha",
+    aqiSensitive: "Sezgirlar uchun zararli",
+    aqiUnhealthy: "Zararli",
+    aqiVeryUnhealthy: "Juda zararli",
+    aqiHazardous: "Xavfli",
   },
 };
 
@@ -103,6 +147,9 @@ const aqiEl = document.getElementById("aqi");
 const langSelect = document.getElementById("lang-select"); // til ro'yxati
 let currentLang = "en"; // hozirgi til
 let lastWeatherCode = 0; // oxirgi ob-havo kodi
+let lastUv = 0; // oxirgi UV
+let lastAqi = null; // oxirgi AQI
+let lastPm25 = null; // oxirgi PM2.5
 
 function applyLanguage(lang) {
   // tilni qo'llash
@@ -117,6 +164,11 @@ function applyLanguage(lang) {
     el.placeholder = t[el.dataset.i18nPlaceholder]; // almashtirish
   });
   conditionEl.textContent = t[getWeatherLabel(lastWeatherCode)]; // holatni almashtirish
+
+  uvEl.textContent = `${t[getUvLabel(lastUv)]} / ${Math.round(lastUv)}`;
+  if (lastAqi !== null) {
+    aqiEl.textContent = `${t[getAqiLabel(lastAqi)]} / AQI ${lastAqi} (PM2.5: ${lastPm25} μg/m³)`;
+  }
 }
 
 langSelect.addEventListener("change", () => {
@@ -161,7 +213,8 @@ async function getWeather(city) {
     lastWeatherCode = current.weather_code; // kodni eslab qolish
     conditionEl.textContent =
       translations[currentLang][getWeatherLabel(lastWeatherCode)]; // tanlangan tilda chiqarish
-    uvEl.textContent = `${getUvLabel(current.uv_index)} / ${Math.round(current.uv_index)}`;
+    lastUv = current.uv_index;
+    uvEl.textContent = `${translations[currentLang][getUvLabel(lastUv)]} / ${Math.round(lastUv)}`;
     getAirQuality(latitude, longitude);
   } catch (err) {
     console.error("WEATHER ERROR:", err);
@@ -198,11 +251,19 @@ function getWeatherLabel(code) {
 // UV sonini so'zga aylantiradi
 function getUvLabel(uv) {
   const value = Math.round(uv);
-  if (value <= 2) return "Low";
-  if (value <= 5) return "Moderate";
-  if (value <= 7) return "High";
-  if (value <= 10) return "Very high";
-  return "Extreme";
+  if (value <= 2) return "uvLow";
+  if (value <= 5) return "uvModerate";
+  if (value <= 7) return "uvHigh";
+  if (value <= 10) return "uvVeryHigh";
+  return "uvExtreme";
+}
+function getAqiLabel(aqi) {
+  if (aqi <= 50) return "aqiGood";
+  if (aqi <= 100) return "aqiModerate";
+  if (aqi <= 150) return "aqiSensitive";
+  if (aqi <= 200) return "aqiUnhealthy";
+  if (aqi <= 300) return "aqiVeryUnhealthy";
+  return "aqiHazardous";
 }
 
 // Havo tozaligini alohida API'dan oladi
@@ -216,22 +277,15 @@ async function getAirQuality(latitude, longitude) {
     const data = await res.json();
     const { us_aqi, pm2_5 } = data.current;
 
-    aqiEl.textContent = `${getAqiLabel(us_aqi)} / AQI ${us_aqi} (PM2.5: ${pm2_5} μg/m³)`;
+    lastAqi = us_aqi;
+    lastPm25 = pm2_5;
+    aqiEl.textContent = `${translations[currentLang][getAqiLabel(lastAqi)]} / AQI ${lastAqi} (PM2.5: ${lastPm25} μg/m³)`;
   } catch (err) {
     console.error("AIR QUALITY ERROR:", err);
     aqiEl.textContent = "--";
   }
 }
 
-// AQI sonini so'zga aylantiradi
-function getAqiLabel(aqi) {
-  if (aqi <= 50) return "Good";
-  if (aqi <= 100) return "Moderate";
-  if (aqi <= 150) return "Unhealthy for sensitive groups";
-  if (aqi <= 200) return "Unhealthy";
-  if (aqi <= 300) return "Very unhealthy";
-  return "Hazardous";
-}
 // Qorong'u va yorug' rejim
 const themeBtn = document.getElementById("theme-btn");
 // Brauzer eslab qolgan rejimni o'qiydi
@@ -248,4 +302,3 @@ themeBtn.addEventListener("click", () => {
 });
 // Sahifa ochilganda Tokio ob-havosini yuklash
 getWeather("Samarkand"); // qidiruv funksiyasini o'zi chaqiradi
-
