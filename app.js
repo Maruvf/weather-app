@@ -140,6 +140,7 @@ const conditionEl = document.getElementById("condition-text");
 const conditionIcon = document.getElementById("condition-icon");
 const uvEl = document.getElementById("uv");
 const aqiEl = document.getElementById("aqi");
+const coordsEl = document.getElementById("coords");
 const langSelect = document.getElementById("lang-select");
 let currentLang = "en";
 let lastWeatherCode = 0,
@@ -221,11 +222,25 @@ async function getWeather(city) {
     const { latitude, longitude, name, country_code } = geoData.results[0];
     const params =
       "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,surface_pressure,wind_speed_10m,uv_index";
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=${params}&wind_speed_unit=ms`;
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=${params}&wind_speed_unit=ms&timezone=auto`;
     const current = (await (await fetch(weatherUrl)).json()).current;
     lastCity = name;
     lastCountryCode = country_code;
     renderCityName();
+    const latDeg = Math.floor(Math.abs(latitude));
+    const latMin = ((Math.abs(latitude) - latDeg) * 60).toFixed(2);
+    const lonDeg = Math.floor(Math.abs(longitude));
+    const lonMin = ((Math.abs(longitude) - lonDeg) * 60).toFixed(2);
+    const daysByLang = {
+  en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+  ja: ["日", "月", "火", "水", "木", "金", "土"],
+  ru: ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"],
+  uz: ["YAK", "DU", "SE", "CHOR", "PAY", "JU", "SHA"],
+};
+const dayName = daysByLang[currentLang][new Date(current.time).getDay()];
+coordsEl.textContent = `${latDeg}° ${latMin}' ${latitude >= 0 ? "N" : "S"} / ${lonDeg}° ${lonMin}' ${longitude >= 0 ? "E" : "W"} • ${current.time.slice(11, 16)} • ${dayName}`;
+
+    
     tempEl.textContent = `${Math.round(current.temperature_2m)}°C`;
     humidityEl.textContent = `${current.relative_humidity_2m}%`;
     windEl.textContent = `${current.wind_speed_10m} m/s`;
@@ -323,10 +338,15 @@ const themeBtn = document.getElementById("theme-btn");
 const savedTheme = localStorage.getItem("theme");
 if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
 
-const sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-const moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+const sunIcon =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const moonIcon =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
 function updateThemeIcon() {
-  themeBtn.innerHTML = document.documentElement.getAttribute("data-theme") === "light" ? moonIcon : sunIcon;
+  themeBtn.innerHTML =
+    document.documentElement.getAttribute("data-theme") === "light"
+      ? moonIcon
+      : sunIcon;
 }
 updateThemeIcon();
 themeBtn.addEventListener("click", () => {

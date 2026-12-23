@@ -199,4 +199,5 @@ body::after {
 #theme-btn svg { width: 20px; height: 20px; display: block; transition: transform 0.2s; }
 #theme-btn:hover svg { transform: scale(1.25); }
 #lang-select option { color: var(--text); background: var(--bg); }
+#coords { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
 
