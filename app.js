@@ -6,6 +6,7 @@ const translations = {
     search: "Search",
     metricsTitle: "FORECAST & METRICS",
     brand: "WEATHER APP",
+    humidity: "HUMIDITY",
     wind: "WIND",
     feelsLike: "FEELS LIKE",
     pressure: "PRESSURE",
