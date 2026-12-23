@@ -12,7 +12,7 @@
   --bg: #e9e7e2;
   --text: #1f2328;
   --muted: #5f6b7a;
-  --border: #cfd3d8;
+  --border: #1f2328; /* chiziqlar qora */
 }
 
 /* ===== 2. Sahifa asosi va katak fon ===== */
@@ -32,11 +32,12 @@ body {
   background-size: calc((100vw - 96px) / 24) calc((100vw - 96px) / 24);
   background-position: 48px 0;
 }
-html[data-theme="light"] body {
+[data-theme="light"] body {
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.12) 1px, transparent 1px);
 }
+
 /* Yon ramka chiziqlari, ekran oxirigacha */
 body::before,
 body::after {
@@ -195,3 +196,7 @@ body::after {
   flex: 1; /* qolgan joyni oladi */
   border-top: 1px solid var(--border);
 }
+#theme-btn svg { width: 20px; height: 20px; display: block; transition: transform 0.2s; }
+#theme-btn:hover svg { transform: scale(1.25); }
+#lang-select option { color: var(--text); background: var(--bg); }
+

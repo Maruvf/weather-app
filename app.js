@@ -56,6 +56,7 @@ const translations = {
     uvVeryHigh: "非常に高い",
     uvExtreme: "極端",
     aqiGood: "良い",
+    aqiModerate: "中程度",
     aqiSensitive: "敏感な人に不健康",
     aqiUnhealthy: "不健康",
     aqiVeryUnhealthy: "非常に不健康",
@@ -190,6 +191,7 @@ function renderCityName() {
 }
 function applyLanguage(lang) {
   currentLang = lang;
+  localStorage.setItem("lang", lang); // tilni eslab qolish
   const t = translations[lang];
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t[el.dataset.i18n];
@@ -201,7 +203,7 @@ function applyLanguage(lang) {
   conditionIcon.innerHTML = getWeatherIcon(lastWeatherCode);
   uvEl.textContent = `${t[getUvLabel(lastUv)]} / ${Math.round(lastUv)}`;
   if (lastAqi !== null)
-    aqiEl.textContent = `${t[getAqiLabel(lastAqi)]} / AQI ${lastAqi} (PM2.5: ${lastPm25} μg/m³)`;S
+    aqiEl.textContent = `${t[getAqiLabel(lastAqi)]} / AQI ${lastAqi} (PM2.5: ${lastPm25} μg/m³)`;
   if (lastCity) getWeather(lastQuery); // asl nom bilan qidirish
 }
 langSelect.addEventListener("change", () => applyLanguage(langSelect.value));
@@ -262,6 +264,7 @@ searchBtn.addEventListener("click", () => {
   if (!query) return;
   cityName.textContent = "LOADING...";
   lastQuery = query; // yangi shaharni eslab qolish
+  localStorage.setItem("city", query); // shaharni eslab qolish
   getWeather(query);
 });
 cityInput.addEventListener("keydown", (e) => {
@@ -319,6 +322,13 @@ function getAqiLabel(aqi) {
 const themeBtn = document.getElementById("theme-btn");
 const savedTheme = localStorage.getItem("theme");
 if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+const sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+function updateThemeIcon() {
+  themeBtn.innerHTML = document.documentElement.getAttribute("data-theme") === "light" ? moonIcon : sunIcon;
+}
+updateThemeIcon();
 themeBtn.addEventListener("click", () => {
   const next =
     document.documentElement.getAttribute("data-theme") === "light"
@@ -326,6 +336,10 @@ themeBtn.addEventListener("click", () => {
       : "light";
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem("theme", next);
+  updateThemeIcon();
 });
-if (langSelect.value !== "en") applyLanguage(langSelect.value); // tanlangan tilni qo'llash
-getWeather("Samarkand");
+const savedLang = localStorage.getItem("lang") || "en";
+langSelect.value = savedLang;
+applyLanguage(savedLang);
+lastQuery = localStorage.getItem("city") || "Samarkand";
+getWeather(lastQuery);
