@@ -63,7 +63,7 @@ const translations = {
     aqiVeryUnhealthy: "非常に不健康",
     aqiHazardous: "危険",
     forecastTitle: "7日間予報",
-    },
+  },
   ru: {
     searchPlaceholder: "Введите город...",
     search: "Поиск",
@@ -95,10 +95,6 @@ const translations = {
     aqiVeryUnhealthy: "Очень вредное",
     aqiHazardous: "Опасное",
     forecastTitle: "ПРОГНОЗ НА 7 ДНЕЙ",
-
-    
-    
-
   },
   uz: {
     searchPlaceholder: "Shahar nomini yozing...",
@@ -149,6 +145,7 @@ const conditionIcon = document.getElementById("condition-icon");
 const uvEl = document.getElementById("uv");
 const aqiEl = document.getElementById("aqi");
 const coordsEl = document.getElementById("coords");
+const forecastList = document.getElementById("forecast-list"); // 7 kunlik ro'yxat
 const langSelect = document.getElementById("lang-select");
 let currentLang = "en";
 let lastWeatherCode = 0,
@@ -158,7 +155,14 @@ let lastWeatherCode = 0,
 let lastCity = "",
   lastCountryCode = "";
 let lastQuery = "Samarkand"; // qidiruv nomi, o'zgarmaydi
+const daysByLang = {
+  en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+  ja: ["日", "月", "火", "水", "木", "金", "土"],
+  ru: ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"],
+  uz: ["YAK", "DU", "SE", "CHOR", "PAY", "JU", "SHA"],
+};
 
+// ===== 3. Til almashtirish =====
 function renderCityName() {
   const uzNames = {
     Samarkand: "Samarqand",
@@ -230,7 +234,7 @@ async function getWeather(city) {
     const { latitude, longitude, name, country_code } = geoData.results[0];
     const params =
       "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,surface_pressure,wind_speed_10m,uv_index";
-  
+
     const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=${params}&daily=weather_code,temperature_2m_max,temperature_2m_min&wind_speed_unit=ms&timezone=auto`;
     const weatherData = await (await fetch(weatherUrl)).json();
     const current = weatherData.current;
@@ -241,17 +245,9 @@ async function getWeather(city) {
     const latMin = ((Math.abs(latitude) - latDeg) * 60).toFixed(2);
     const lonDeg = Math.floor(Math.abs(longitude));
     const lonMin = ((Math.abs(longitude) - lonDeg) * 60).toFixed(2);
-    const daysByLang = {
-      en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
-      ja: ["日", "月", "火", "水", "木", "金", "土"],
-      ru: ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"],
-      uz: ["YAK", "DU", "SE", "CHOR", "PAY", "JU", "SHA"],
-    };
 
     const dayName = daysByLang[currentLang][new Date(current.time).getDay()];
     coordsEl.textContent = `${latDeg}° ${latMin}' ${latitude >= 0 ? "N" : "S"} / ${lonDeg}° ${lonMin}' ${longitude >= 0 ? "E" : "W"} • ${current.time.slice(11, 16)} • ${dayName}`;
-
-    const forecastList = document.getElementById("forecast-list");
 
     tempEl.textContent = `${Math.round(current.temperature_2m)}°C`;
     humidityEl.textContent = `${current.relative_humidity_2m}%`;
@@ -275,7 +271,7 @@ async function getWeather(city) {
     <span class="forecast-temp"><span class="muted">${Math.round(weatherData.daily.temperature_2m_min[i])}°</span> / ${Math.round(weatherData.daily.temperature_2m_max[i])}°</span>`;
       forecastList.appendChild(row);
     });
-    7 + getAirQuality(latitude, longitude);
+    getAirQuality(latitude, longitude); // havo sifatini olish
   } catch (err) {
     console.error("WEATHER ERROR:", err);
     cityName.textContent = "NETWORK ERROR";
@@ -321,7 +317,7 @@ function getWeatherLabel(code) {
 function getWeatherIcon(code) {
   const icons = {
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/><path d="M17 4l.6 1.6L19.2 6.2l-1.6.6L17 8.4l-.6-1.6L14.8 6.2l1.6-.6z"/></svg>',
+
     cloud:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.6A4 4 0 0 0 7 19z"/></svg>',
     rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.5 15a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.6A4 4 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>',
